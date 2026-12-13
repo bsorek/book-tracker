@@ -36,8 +36,10 @@ Steps that need accounts, network access or decisions. Do them once, in order.
    `dev/eh.toml`.
 2. **Labels.** Create the `creator-harness` label. Every story carries it.
 3. **Board.** Create a Project (v2) for the repository with Status options Backlog, Ready,
-   In progress, In review and Done, and the number fields `Owner hours (est.)` and
-   `Elapsed days (est.)`. Set `[github].project` in `dev/eh.toml` to its number.
+   In progress, In review and Done, a `Start date` date field, and the number fields
+   `Owner hours (est.)`, `Elapsed days (est.)`, `Agent minutes`, `Owner hours (actual)` and
+   `Elapsed days (actual)`. eh records agent time and actuals in them. Set `[github].project`
+   in `dev/eh.toml` to its number.
 4. **Neon.** Create a Neon project and connect it to Vercel with Neon's Vercel integration,
    which creates a database branch for each preview and sets `DATABASE_URL`.
 5. **Vercel.** Import the repository. Vercel runs the `vercel-build` script, which applies
