@@ -31,3 +31,21 @@ Recorded for the H1 report's "eh gaps" section.
 4. eh selects one implementer agent per repository, so comparing Codex and Claude means switching
    `[implementer]` between runs.
 5. eh's issue labels are fixed to `engineering-harness` and `creator-harness`.
+6. Setting up a product repository is manual, and nothing in eh or the roadmap automates it yet.
+   The owner did these steps by hand for H1:
+   - created the Neon project (name, region, no add-ons);
+   - created the GitHub repository and pushed the template;
+   - imported it into Vercel and set the build command (`npm run vercel-build`), the install
+     command (`npm ci --ignore-scripts`), Node 24.x and the function region;
+   - connected Neon to Vercel with a database branch for each preview, and checked that
+     `DATABASE_URL` is set for Production and Preview;
+   - created the `creator-harness` label and the Project board, and set `[github].project` in
+     `dev/eh.toml`;
+   - checked `/api/health` and a test PR's preview.
+
+   Account sign-up, billing and granting Vercel and Neon access to GitHub need the owner. The
+   rest could be scripted through the GitHub, Vercel and Neon APIs. Choosing the region and the
+   names needed judgment. Branch protection that requires `Verify` is unavailable: GitHub refuses
+   it on a private repository on the free plan (HTTP 403), so nothing stops merging a red PR.
+   Owner time spent on setup: _record here_. Creators in stage 3 will not do this by hand, so a
+   provisioning issue belongs in stage 3 planning.
