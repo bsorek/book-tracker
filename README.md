@@ -30,7 +30,7 @@ Without `DATABASE_URL` the app uses PGlite, an in-process Postgres, in `.data/pg
 
 Steps that need accounts, network access or decisions. Do them once, in order.
 
-1. **GitHub repository.** Create `bsorek/book-tracker` (private), push this repository to it,
+1. **GitHub repository.** Create `bsorek/book-tracker` (public), push this repository to it,
    and require the `Verify` check on `main` (branch protection). CI is the only place the
    end-to-end tests run for agent work. If you choose another name, update `[github]` in
    `dev/eh.toml`.
