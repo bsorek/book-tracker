@@ -22,8 +22,9 @@ Setup done:
 
 ## Known issues
 
-- Branch protection is unavailable on a private repository on GitHub's free plan, so nothing
-  requires Verify before a merge. Check CI before merging until the owner decides.
+- Branch protection on `main` that requires Verify is not set up yet. It needs a public repository
+  on GitHub's free plan, so the owner decided to make this one public (`docs/decisions.md`). Check
+  CI before merging until the protection is on.
 - Vercel Authentication protects the `-bensoreks-projects.vercel.app` deployment URLs.
 - The Claude implementer's sandbox and a live npm dependency approval are untested here; the
   Codex sandbox passes `./dev/verify.sh` with end-to-end tests skipped.

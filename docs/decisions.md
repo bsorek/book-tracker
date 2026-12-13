@@ -17,6 +17,8 @@ Template created 2026-12-13 with Node 26, npm 12, Next.js 16.5 and eh 0.2.0.
 | Install scripts | Denied for esbuild and fsevents (`allowScripts` in `package.json`) | npm 12 blocks install scripts unless allowed; eh installs with `--ignore-scripts`. Neither package needs its script. |
 | Issue label | `creator-harness` on every story | eh accepts only its two harness labels. With `[review].paths = ["*"]` every PR gets an independent review, because review rounds are an H1 measure. |
 | Access | No sign-in, so anyone with a preview link can read and change the list | The brief has no sign-in. Acceptable for an experiment; revisit before real users. |
+| Visibility | Public | Branch protection that requires Verify needs a public repository on the free plan. |
+| Implementer | Codex first; a Claude run later for comparison | eh selects one implementer agent per repository (finding 4 below), so the two run in turn. |
 
 ## eh findings from setting up the template
 
@@ -45,7 +47,8 @@ Recorded for the H1 report's "eh gaps" section.
 
    Account sign-up, billing and granting Vercel and Neon access to GitHub need the owner. The
    rest could be scripted through the GitHub, Vercel and Neon APIs. Choosing the region and the
-   names needed judgment. Branch protection that requires `Verify` is unavailable: GitHub refuses
-   it on a private repository on the free plan (HTTP 403), so nothing stops merging a red PR.
-   Owner time spent on setup: _record here_. Creators in stage 3 will not do this by hand, so a
-   provisioning issue belongs in stage 3 planning.
+   names needed judgment. The repository was made public because GitHub refuses branch protection
+   that requires `Verify` on a private repository on the free plan (HTTP 403), and without it
+   nothing stops merging a red PR.
+   Owner time spent on setup: about 2 hours (estimated). Creators in stage 3 will not do this by
+   hand, so a provisioning issue belongs in stage 3 planning.
