@@ -2,10 +2,10 @@
 # The engine comes from bsorek/craftiq; README.md there documents every setting.
 
 [github]
-# Set repository and project after creating them (owner steps in README.md).
+# Project 3 is the "book tracker" board (owner steps in README.md).
 repository = "bsorek/book-tracker"
 owner = "bsorek"
-project = 0
+project = 3
 
 [engine]
 version = "0.2.*"
