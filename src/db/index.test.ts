@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
+import { books } from "./schema";
 
 beforeAll(() => {
   delete process.env.DATABASE_URL;
@@ -13,5 +14,18 @@ describe("getDb", () => {
     // Raw results differ by driver; both Neon and PGlite return rows.
     const result = (await db.execute(sql`select 1 as ok`)) as { rows: unknown[] };
     expect(result.rows[0]).toEqual({ ok: 1 });
+  });
+
+  it("migrates books with generated IDs, unread defaults, and duplicate titles", async () => {
+    const { getDb } = await import("./index");
+    const db = await getDb();
+    const title = "A Wizard of Earthsea";
+
+    const entries = await db.insert(books).values([{ title }, { title }]).returning();
+
+    expect(entries).toEqual([
+      { id: BigInt(1), title, isRead: false },
+      { id: BigInt(2), title, isRead: false },
+    ]);
   });
 });
