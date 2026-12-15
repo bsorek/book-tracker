@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb, type Database } from "@/db";
 import { books } from "@/db/schema";
@@ -29,7 +29,7 @@ describe("BookList", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows the empty state and the link to the future add section", async () => {
+  it("shows the empty state and the link to add a book", async () => {
     render(await BookList());
 
     expect(screen.getByText("No books yet")).toBeTruthy();
@@ -39,16 +39,17 @@ describe("BookList", () => {
 
   it("shows each entry title once in ascending ID order", async () => {
     await db.insert(books).overridingSystemValue().values([
-      { id: BigInt("9007199254740993"), title: "A Wizard of Earthsea" },
+      { id: BigInt("9007199254740993"), title: "A Wizard of Earthsea", isRead: true },
       { id: BigInt("9007199254740992"), title: "The Tombs of Atuan" },
     ]);
 
     render(await BookList());
 
-    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "The Tombs of Atuan",
-      "A Wizard of Earthsea",
-    ]);
+    const [first, second] = screen.getAllByRole("listitem");
+    expect(within(first).getByText("The Tombs of Atuan")).toBeTruthy();
+    expect(within(first).getByText("Unread")).toBeTruthy();
+    expect(within(second).getByText("A Wizard of Earthsea")).toBeTruthy();
+    expect(within(second).getByText("Read")).toBeTruthy();
     expect(screen.queryByText("No books yet")).toBeNull();
   });
 
@@ -77,7 +78,7 @@ describe("BookList", () => {
     await db.insert(books).values({ title: "The Farthest Shore" });
     rerender(await BookList());
 
-    expect(screen.getByRole("listitem").textContent).toBe("The Farthest Shore");
+    expect(within(screen.getByRole("listitem")).getByText("The Farthest Shore")).toBeTruthy();
     expect(screen.queryByText("No books yet")).toBeNull();
   });
 });

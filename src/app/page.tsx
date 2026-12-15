@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AddBookForm } from "./add-book-form";
 import { BookList } from "./book-list";
 
 export default function Home() {
@@ -8,6 +9,7 @@ export default function Home() {
       <Suspense fallback={<p role="status" className="text-muted-foreground">Loading books…</p>}>
         <BookList />
       </Suspense>
+      <AddBookForm />
     </main>
   );
 }
