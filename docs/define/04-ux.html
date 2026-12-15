@@ -1,0 +1,164 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>UX mockup</title>
+<style>body{font:17px/1.55 system-ui;background:#f4f5f2;color:#20312e;max-width:56rem;margin:auto;padding:2rem}
+section{background:white;padding:2rem;border:1px solid #adbcb7;border-radius:1rem;margin:1rem 0}
+input,textarea,select,button{font:inherit;padding:.4rem}label{display:block}a{color:#135d59}
+h2{margin-top:0}nav a{margin-right:1rem}</style><body><article>
+  <h1>Personal book tracker</h1>
+  <nav aria-label="Mockup states">
+    <a href="#list">Reading list</a> ·
+    <a href="#add">Add a book</a> ·
+    <a href="#empty">Empty list</a> ·
+    <a href="#invalid">Missing title</a> ·
+    <a href="#missing">Book not found</a> ·
+    <a href="#uncertain">Unconfirmed change</a> ·
+    <a href="#unavailable">Load error</a>
+  </nav>
+
+  <section id="list">
+    <h2>Your reading list</h2>
+    <ul>
+      <li>
+        
+          <strong id="morning-title">The Lantern Orchard</strong>
+          <button>Mark as read</button>
+        
+        <p id="morning-details">By Mira Vale · Added on 9 Dec 2026 at 8:15 am · Unread</p>
+      </li>
+      <li>
+        
+          <strong id="evening-title">The Lantern Orchard</strong>
+          <button>Mark as read</button>
+        
+        <p id="evening-details">By Mira Vale · Added on 9 Dec 2026 at 6:40 pm · Unread</p>
+      </li>
+    </ul>
+    <a href="#add">Add a book</a>
+  </section>
+
+  <section id="evening-read">
+    <h2>Your reading list — evening copy marked as read</h2>
+    <ul>
+      <li>
+        
+          <strong id="remaining-morning">The Lantern Orchard</strong>
+          <button>Mark as read</button>
+        
+        <p id="morning-info">By Mira Vale · Added on 9 Dec 2026 at 8:15 am · Unread</p>
+      </li>
+      <li>
+        <strong>The Lantern Orchard</strong> · Read
+        <p>By Mira Vale · Added on 9 Dec 2026 at 6:40 pm · Marked as read on 14 Dec 2026</p>
+      </li>
+    </ul>
+    <a href="#add">Add a book</a> · <a href="#list">Compare before marking</a>
+  </section>
+
+  <section id="morning-read">
+    <h2>Your reading list — morning copy marked as read</h2>
+    <ul>
+      <li>
+        <strong>The Lantern Orchard</strong> · Read
+        <p>By Mira Vale · Added on 9 Dec 2026 at 8:15 am · Marked as read on 14 Dec 2026</p>
+      </li>
+      <li>
+        
+          <strong id="remaining-evening">The Lantern Orchard</strong>
+          <button>Mark as read</button>
+        
+        <p id="evening-info">By Mira Vale · Added on 9 Dec 2026 at 6:40 pm · Unread</p>
+      </li>
+    </ul>
+    <a href="#add">Add a book</a> · <a href="#list">Compare before marking</a>
+  </section>
+
+  <section id="both-read">
+    <h2>Your reading list — both copies read</h2>
+    <ul>
+      <li>
+        <strong>The Lantern Orchard</strong> · Read
+        <p>By Mira Vale · Added on 9 Dec 2026 at 8:15 am · Marked as read on 14 Dec 2026</p>
+      </li>
+      <li>
+        <strong>The Lantern Orchard</strong> · Read
+        <p>By Mira Vale · Added on 9 Dec 2026 at 6:40 pm · Marked as read on 14 Dec 2026</p>
+      </li>
+    </ul>
+    <a href="#add">Add a book</a>
+  </section>
+
+  <section id="empty">
+    <h2>Your reading list — no books yet</h2>
+    <a href="#add">Add your first book</a>
+  </section>
+
+  <section id="add">
+    <h2>Add a book</h2>
+    
+      <p><label for="title">Book title</label>
+        <input id="title"></p>
+      <p><label for="author">Author (optional)</label>
+        <input id="author"></p>
+      <button>Add book</button>
+    
+    <a href="#list">Back to reading list</a>
+  </section>
+
+  <section id="invalid">
+    <h2>Add a book — title needed</h2>
+    
+      <label for="corrected-title">Book title</label>
+      <input id="corrected-title">
+      <p id="title-error">Enter a book title. Spaces alone don’t count.</p>
+      <p><label for="retained-author">Author (optional)</label>
+        <input id="retained-author"></p>
+      <button>Add book</button>
+    
+    <a href="#list">Back to reading list</a>
+  </section>
+
+  <section id="added">
+    <h2>Your reading list — first book added</h2>
+    <p>Book added.</p>
+    <ul>
+      <li>
+        
+          <strong id="added-title">The Lantern Orchard</strong>
+          <button>Mark as read</button>
+        
+        <p id="added-info">By Mira Vale · Added on 9 Dec 2026 at 8:15 am · Unread</p>
+      </li>
+    </ul>
+    <a href="#add">Add another book</a>
+  </section>
+
+  <section id="first-read">
+    <h2>Your reading list — first book read</h2>
+    <ul>
+      <li>
+        <strong>The Lantern Orchard</strong> · Read
+        <p>By Mira Vale · Added on 9 Dec 2026 at 8:15 am · Marked as read on 14 Dec 2026</p>
+      </li>
+    </ul>
+    <a href="#add">Add another book</a>
+  </section>
+
+  <section id="missing">
+    <h2>Book not found</h2>
+    <p>That book couldn’t be found. Refresh the list before choosing a copy.</p>
+    <a href="#list">Refresh list</a>
+  </section>
+
+  <section id="uncertain">
+    <h2>Change not confirmed</h2>
+    <p>Couldn’t confirm the change. Refresh to check before trying again.</p>
+    <a href="#list">Refresh list</a>
+  </section>
+
+  <section id="unavailable">
+    <h2>Reading list unavailable</h2>
+    <p>Couldn’t load your books. Their current statuses aren’t available.</p>
+    <a href="#list">Try loading the list again</a>
+  </section>
+</article></body></html>

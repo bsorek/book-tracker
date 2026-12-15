@@ -52,3 +52,59 @@ Recorded for the H1 report's "eh gaps" section.
    nothing stops merging a red PR.
    Owner time spent on setup: about 2 hours (estimated). Creators in stage 3 will not do this by
    hand, so a provisioning issue belongs in stage 3 planning.
+
+## Define-to-Build handoff findings
+
+Recorded for the H1 report. The approved crew run (`runs/brief-n_35k0p_` in bsorek/craftiq) is
+kept unchanged in `docs/define/`: the five stage drafts, the brief and the UX mockup. The backlog
+is `docs/define/05-stories.md`. Its stories were filed on 2026-12-15 as #5 to #9 with `eh file`.
+Every change from crew's wording is listed here with the reason.
+
+### Changes to every filed story
+
+- **Format.** Crew wrote each story as a table row. Each issue uses the Story template: an
+  "As the reader" outcome, scope bullets, `### Owner steps`, Given/When/Then criteria marked
+  "Tested." or naming the Playwright test that covers them, `## Dependencies`, estimates and
+  verification. Why: eh and the implementer read that template, and AGENTS.md requires a test for
+  each criterion.
+- **Titles** add the crew ID, for example "Open the shared list (BT-01)", so the issues trace
+  back to `docs/define/05-stories.md`.
+- **Must-have: yes** for all five. Crew scoped the backlog as the full one-reader release and
+  marked nothing optional.
+- **Dependencies** are listed under `## Dependencies`, which eh reads, and as GitHub "blocked by"
+  links: #6 on #5, #7 on #6, #8 on #7, #9 on #8.
+- **Estimates** (owner hours, elapsed days) were not in the crew output. They are mine, for the
+  owner's review, merge and owner steps: #5 0.5 h and 1 day, #6 0.5 h and 1 day, #7 0.75 h and
+  1 day, #8 1.5 h and 1 day, #9 3 h and 2 days.
+- **Exact messages** come from crew's architecture and UX drafts (`03-architecture.md`,
+  `04-ux.md`), such as "Enter a book title. Spaces alone don't count." The stories describe the
+  messages but do not quote them, and the implementer should not have to guess the copy.
+
+### Story by story
+
+| Crew story | Issue | Change | Why |
+|---|---|---|---|
+| BT-01 Open the shared list | #5 | The table definition from `03-architecture.md` (identity `id`, `title`, `is_read`) is written into the issue. "Serve on Vercel", "pooled TLS connection" and "Preview uses separate test data and credentials" became a note that the template already provides them, plus one owner step: check the preview shows its own data. The empty state links to `#add-book`, which #6 creates. The no-cache check is a unit test, not an end-to-end test. | The template's Neon pool and per-preview Neon branches already meet those criteria, and only the owner can see a preview. The issue names the anchor so the two stories meet. A Playwright test cannot insert rows behind the page before #6 adds the form. |
+| BT-02 Add a book once | #6 | The add section has only a title field. Crew's "Refreshing another browser" became a Playwright test with two browser contexts. | The mockup's optional author field is one of the richer details the stories defer (see below). The sandbox cannot use a second real browser. |
+| BT-03 Mark the intended copy as read | #7 | The accessible name is given as an example, "Mark entry 42 as read". The `id` must be validated as a positive integer, and an invalid `id` shows the not-found message. | Crew asked for the entry number in the name and for a validated ID without giving a format. |
+| BT-04 Verify the handoff on phone and desktop | #8 | Crew had the implementer do the mouse, keyboard, touch and preview cross-device checks by hand. Those are now owner steps on the preview, with fictional titles, and the record of IDs and states goes in a PR comment. The implementer writes Playwright tests for each: pointer only, keyboard only with visible focus, a 375 px touch viewport with no horizontal scroll and a long title, and two browser contexts for the cross-device duplicate-title check. | The offline implementer has no phone, no on-screen keyboard and no preview access. The tests give CI the same coverage. |
+| BT-05 Prepare the two-attempt record | not filed | Left out of the backlog, by owner decision. | The record is a form for the reader after release, not app code. |
+| BT-06 Release the recoverable shared list | #9 | The implementer part is structured logs (`operation`, `requestId`, `durationMs`, `outcome`, with `db_error` for alerting, never titles, bodies or connection strings) and a check that credentials stay server-only. Owner steps: the access decision and gate check, the production migration and two-device check, backups and a test restore, the repeated-failure alert and its test, and the production log check. "Apply the production migration before promoting the matching build" is noted as already done by `vercel-build`. The dependency on BT-05 was dropped. The "access decision before personal use" dependency is the first owner step. | Backups, restores, alerts, access gates and production checks need credentials, live services or an owner decision. `scripts/migrate.mjs` already runs before each Vercel build. BT-05 was not filed. |
+| BT-07 Review the first two handoffs | not filed | Left out of the backlog, by owner decision. | It is the owner's review after release, not a build task. |
+
+### Findings for crew and eh
+
+1. Crew's backlog does not separate implementer work from owner work. BT-04 asks "the
+   implementer" to check real devices and the preview, BT-06 mixes code with backups, restore,
+   alerts and access setup, and BT-07 is entirely the owner's. Filing needed a manual rewrite
+   into owner steps and testable criteria.
+2. Crew writes stories as a table, not in the repository's Story template, and names no tests.
+   The conversion was manual.
+3. Crew's mockup and stories disagree on how to tell copies apart. The mockup shows an optional
+   author, the added time and the read date. `05-stories.md` keeps the entry number from the
+   architecture and defers those details. The issues follow the stories.
+4. Crew's output has no estimates, so the board estimates are an interactive session's guesses.
+5. `eh file` worked with this repository's Story template. The batch was kept outside the
+   repository and filed with `EH_NO_UPDATE=1` from a worktree, so the primary checkout was not
+   pulled. `eh file` does not create GitHub "blocked by" links or set the estimate fields; both
+   were set with `gh` afterwards.
