@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // eh points TMPDIR at .venv/eh-tmp inside the worktree, where Playwright and tsx write
+    // transpiled caches.
+    ".venv/**",
   ]),
 ]);
 
