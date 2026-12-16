@@ -52,6 +52,11 @@ Recorded for the H1 report's "eh gaps" section.
    nothing stops merging a red PR.
    Owner time spent on setup: about 2 hours (estimated). Creators in stage 3 will not do this by
    hand, so a provisioning issue belongs in stage 3 planning.
+7. eh sets `TMPDIR` to `.venv/eh-tmp` inside the issue worktree. Playwright writes transpiled
+   test files there, and ESLint linted them, so the first run of #6 (2026-12-15) failed the
+   controller's `./dev/verify.sh` after the implementer reported it verified. The repository now
+   ignores `.venv/**` in `eslint.config.mjs`. Any repository tool that scans the worktree without
+   honoring `.gitignore` can hit the same files.
 
 ## Define-to-Build handoff findings
 
