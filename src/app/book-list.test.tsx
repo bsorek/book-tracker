@@ -5,13 +5,18 @@ import { asc } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb, type Database } from "@/db";
 import { books } from "@/db/schema";
+import { captureLog, driverError } from "./request-log.test-utils";
 import { BookList } from "./book-list";
 import * as markReadAction from "./mark-read";
 
+vi.mock("next/headers", () => ({
+  headers: vi.fn(async () => new Headers({ "x-request-id": "test-request" })),
+}));
 vi.mock("next/server", () => ({ connection: vi.fn().mockResolvedValue(undefined) }));
 
 describe("BookList", () => {
   let db: Database;
+  let expectLog: ReturnType<typeof captureLog>;
 
   beforeAll(async () => {
     vi.stubEnv("DATABASE_URL", undefined);
@@ -25,6 +30,7 @@ describe("BookList", () => {
 
   beforeEach(async () => {
     await db.delete(books);
+    expectLog = captureLog();
   });
 
   afterEach(() => {
@@ -52,6 +58,7 @@ describe("BookList", () => {
 
     render(await BookList());
 
+    expectLog("loadList", "ok");
     const [first, second] = screen.getAllByRole("listitem");
     expect(within(first).getByText("Entry 9007199254740992")).toBeTruthy();
     expect(within(first).getByText("The Tombs of Atuan")).toBeTruthy();
@@ -67,7 +74,7 @@ describe("BookList", () => {
   it("shows an alert and a retry submission when the list query fails", async () => {
     const user = userEvent.setup();
     vi.spyOn(db, "select").mockImplementationOnce(() => {
-      throw new Error("Database unavailable");
+      throw driverError;
     });
 
     render(await BookList());
@@ -75,6 +82,7 @@ describe("BookList", () => {
     expect(screen.getByRole("alert").textContent).toBe(
       "Couldn't load your books. Their current statuses aren't available.",
     );
+    expectLog("loadList", "db_error");
     const retry = screen.getByRole<HTMLButtonElement>("button", { name: "Try loading the list again" });
     expect(retry.type).toBe("submit");
     expect(retry.form?.getAttribute("action")).toBe("/");
@@ -148,6 +156,20 @@ describe("BookList", () => {
     expect(within(selectedAfterReload).queryByRole("button")).toBeNull();
   });
 
+  it.each(["ok", "not_found", "db_error"])("logs one %s result for a valid ID", async (outcome) => {
+    const { first } = await insertCopies();
+    const formData = new FormData();
+    formData.set("id", outcome === "not_found" ? "1" : first.id.toString());
+    if (outcome === "db_error") {
+      vi.spyOn(db, "update").mockImplementationOnce(() => {
+        throw driverError;
+      });
+    }
+
+    await markReadAction.markRead("idle", formData);
+    expectLog("markRead", outcome);
+  });
+
   it("can mark the same copy again without toggling either copy", async () => {
     const { first, second } = await insertCopies();
     const formData = new FormData();
@@ -168,6 +190,7 @@ describe("BookList", () => {
 
       expect(await markReadAction.markRead("idle", formData)).toBe("not-found");
       expect(update).not.toHaveBeenCalled();
+      expectLog("markRead", "invalid");
       expect(await db.select().from(books).orderBy(asc(books.id))).toEqual([first, second]);
     },
   );
@@ -191,7 +214,7 @@ describe("BookList", () => {
   it("shows an unconfirmed result after a failed update attempt and keeps the entry unread", async () => {
     const { first, second } = await insertCopies();
     const update = vi.spyOn(db, "update").mockImplementationOnce(() => {
-      throw new Error("Connection lost during update");
+      throw driverError;
     });
     const user = userEvent.setup();
     render(await BookList());

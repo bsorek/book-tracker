@@ -15,7 +15,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: `npx next start --hostname 127.0.0.1 --port ${port}`,
+    command: `npx next start --hostname 127.0.0.1 --port ${port} > .next/playwright-server.log`,
     url: `http://127.0.0.1:${port}/api/health`,
     reuseExistingServer: false,
     timeout: 60_000,
