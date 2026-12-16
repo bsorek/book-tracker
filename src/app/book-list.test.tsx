@@ -33,10 +33,14 @@ describe("BookList", () => {
   });
 
   it("shows the empty state and the link to add a book", async () => {
+    const user = userEvent.setup();
     render(await BookList());
 
     expect(screen.getByText("No books yet")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Add your first book" }).getAttribute("href")).toBe("#add-book");
+    const add = screen.getByRole("link", { name: "Add your first book" });
+    expect(add.getAttribute("href")).toBe("#add-book");
+    await user.tab();
+    expect(document.activeElement).toBe(add);
     expect(screen.queryByRole("list")).toBeNull();
   });
 
@@ -61,6 +65,7 @@ describe("BookList", () => {
   });
 
   it("shows an alert and a retry submission when the list query fails", async () => {
+    const user = userEvent.setup();
     vi.spyOn(db, "select").mockImplementationOnce(() => {
       throw new Error("Database unavailable");
     });
@@ -74,6 +79,8 @@ describe("BookList", () => {
     expect(retry.type).toBe("submit");
     expect(retry.form?.getAttribute("action")).toBe("/");
     expect(retry.form?.method).toBe("get");
+    await user.tab();
+    expect(document.activeElement).toBe(retry);
     expect(screen.queryByText("No books yet")).toBeNull();
     expect(screen.queryByRole("list")).toBeNull();
   });

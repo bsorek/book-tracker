@@ -21,8 +21,8 @@ export function BookEntry({ id, title, isRead }: { id: string; title: string; is
 
   return (
     <li className="px-3 py-2">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 [overflow-wrap:anywhere]">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-0 max-w-full flex-auto [overflow-wrap:anywhere]">
           <span className="block text-sm text-muted-foreground">Entry {id}</span>
           <span>{title}</span>
         </div>
@@ -30,12 +30,12 @@ export function BookEntry({ id, title, isRead }: { id: string; title: string; is
           <span
             ref={readStatus}
             tabIndex={-1}
-            className="shrink-0 rounded-sm text-sm text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="ml-auto shrink-0 rounded-sm text-sm text-muted-foreground"
           >
             Read
           </span>
         ) : (
-          <form action={formAction} className="flex shrink-0 flex-col items-end gap-1">
+          <form action={formAction} className="ml-auto flex shrink-0 flex-col items-end gap-1">
             <span className="text-sm text-muted-foreground">Unread</span>
             <input type="hidden" name="id" value={id} />
             <Button

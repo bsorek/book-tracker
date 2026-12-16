@@ -18,7 +18,7 @@ export async function BookList() {
         <form action="/" method="get">
           <button
             type="submit"
-            className="min-h-11 rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="min-h-11 rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted"
           >
             Try loading the list again
           </button>
@@ -33,7 +33,7 @@ export async function BookList() {
         <p className="text-muted-foreground">No books yet</p>
         <a
           href="#add-book"
-          className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="inline-flex min-h-11 items-center underline underline-offset-4"
         >
           Add your first book
         </a>
