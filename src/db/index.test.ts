@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { books } from "./schema";
 
 beforeAll(() => {
@@ -8,6 +8,16 @@ beforeAll(() => {
 });
 
 describe("getDb", () => {
+  it("shares one database across separate module instances", async () => {
+    const first = await import("./index");
+    vi.resetModules();
+    const second = await import("./index");
+
+    expect(second.getDb).not.toBe(first.getDb);
+    const [firstDb, secondDb] = await Promise.all([first.getDb(), second.getDb()]);
+    expect(firstDb === secondDb).toBe(true);
+  });
+
   it("connects to PGlite and applies migrations when DATABASE_URL is unset", async () => {
     const { getDb } = await import("./index");
     const db = await getDb();
