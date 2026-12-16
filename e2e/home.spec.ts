@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-test("home page shows the app name and the empty reading list", async ({ page }) => {
+test("home page shows the app name and the add book form", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Book tracker" })).toBeVisible();
-  await expect(page.getByText("No books yet", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Add your first book" })).toHaveAttribute("href", "#add-book");
+  const addBook = page.getByRole("region", { name: "Add a book" });
+  await expect(addBook).toHaveAttribute("id", "add-book");
+  await expect(addBook.getByRole("textbox", { name: "Book title" })).toBeVisible();
+  await expect(addBook.getByRole("button", { name: "Add book" })).toBeVisible();
 });
 
 test("health check reaches the database", async ({ request }) => {

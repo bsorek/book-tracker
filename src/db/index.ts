@@ -6,14 +6,17 @@ import * as schema from "./schema";
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 const migrationsFolder = path.join(process.cwd(), "drizzle");
-let database: Promise<Database> | undefined;
+// Next.js can load separate copies of this module for pages and Server Actions.
+const dbGlobal = globalThis as typeof globalThis & { bookTrackerDb?: Promise<Database> };
 
 // DATABASE_URL selects Neon (previews and production). Without it the app uses PGlite, an
 // in-process Postgres, so development, tests and the offline sandbox need no database server.
 // PGLITE_DIR is a data directory, or "memory://" for a fresh database per process.
 export function getDb(): Promise<Database> {
-  database ??= process.env.DATABASE_URL ? neonDatabase(process.env.DATABASE_URL) : pgliteDatabase();
-  return database;
+  dbGlobal.bookTrackerDb ??= process.env.DATABASE_URL
+    ? neonDatabase(process.env.DATABASE_URL)
+    : pgliteDatabase();
+  return dbGlobal.bookTrackerDb;
 }
 
 async function neonDatabase(url: string): Promise<Database> {

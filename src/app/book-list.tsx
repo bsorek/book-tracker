@@ -9,7 +9,7 @@ export async function BookList() {
   let entries;
   try {
     const db = await getDb();
-    entries = await db.select({ id: books.id, title: books.title }).from(books).orderBy(asc(books.id));
+    entries = await db.select().from(books).orderBy(asc(books.id));
   } catch {
     return (
       <div className="space-y-3">
@@ -42,8 +42,11 @@ export async function BookList() {
 
   return (
     <ul role="list" className="divide-y rounded-md border">
-      {entries.map(({ id, title }) => (
-        <li key={id} className="px-3 py-2 [overflow-wrap:anywhere]">{title}</li>
+      {entries.map(({ id, title, isRead }) => (
+        <li key={id} className="flex items-start justify-between gap-3 px-3 py-2">
+          <span className="[overflow-wrap:anywhere]">{title}</span>
+          <span className="shrink-0 text-sm text-muted-foreground">{isRead ? "Read" : "Unread"}</span>
+        </li>
       ))}
     </ul>
   );
