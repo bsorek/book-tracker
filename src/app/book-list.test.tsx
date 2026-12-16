@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { asc } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb, type Database } from "@/db";
 import { books } from "@/db/schema";
 import { BookList } from "./book-list";
+import * as markReadAction from "./mark-read";
 
 vi.mock("next/server", () => ({ connection: vi.fn().mockResolvedValue(undefined) }));
 
@@ -46,10 +49,14 @@ describe("BookList", () => {
     render(await BookList());
 
     const [first, second] = screen.getAllByRole("listitem");
+    expect(within(first).getByText("Entry 9007199254740992")).toBeTruthy();
     expect(within(first).getByText("The Tombs of Atuan")).toBeTruthy();
     expect(within(first).getByText("Unread")).toBeTruthy();
+    expect(within(first).getByRole("button", { name: "Mark as read (entry 9007199254740992)" })).toBeTruthy();
+    expect(within(second).getByText("Entry 9007199254740993")).toBeTruthy();
     expect(within(second).getByText("A Wizard of Earthsea")).toBeTruthy();
     expect(within(second).getByText("Read")).toBeTruthy();
+    expect(within(second).queryByRole("button")).toBeNull();
     expect(screen.queryByText("No books yet")).toBeNull();
   });
 
@@ -80,5 +87,117 @@ describe("BookList", () => {
 
     expect(within(screen.getByRole("listitem")).getByText("The Farthest Shore")).toBeTruthy();
     expect(screen.queryByText("No books yet")).toBeNull();
+  });
+
+  async function insertCopies() {
+    const title = "Tehanu";
+    const first = { id: BigInt("9007199254740992"), title, isRead: false };
+    const second = { id: BigInt("9007199254740993"), title, isRead: false };
+    await db.insert(books).overridingSystemValue().values([first, second]);
+    return { first, second };
+  }
+
+  it("submits only the selected copy's ID, focuses Read, and leaves the other copy actionable after reloading", async () => {
+    const { first, second } = await insertCopies();
+    const markRead = markReadAction.markRead;
+    const submission = Promise.withResolvers<void>();
+    const action = vi.spyOn(markReadAction, "markRead").mockImplementationOnce(async (state, formData) => {
+      await submission.promise;
+      return markRead(state, formData);
+    });
+    const user = userEvent.setup();
+    const { unmount } = render(await BookList());
+    const [otherEntry, selectedEntry] = screen.getAllByRole("listitem");
+
+    await user.tab();
+    expect(document.activeElement).toBe(within(otherEntry).getByRole("button"));
+    await user.tab();
+    const submit = within(selectedEntry).getByRole<HTMLButtonElement>(
+      "button", { name: `Mark as read (entry ${second.id})` },
+    );
+    expect(document.activeElement).toBe(submit);
+    await user.keyboard("{Enter}");
+
+    expect(submit.disabled).toBe(true);
+    expect(within(selectedEntry).getByText("Unread", { exact: true })).toBeTruthy();
+    expect(within(selectedEntry).queryByText("Read", { exact: true })).toBeNull();
+    await act(async () => submission.resolve());
+
+    const read = await within(selectedEntry).findByText("Read", { exact: true });
+    expect(document.activeElement).toBe(read);
+    expect(within(selectedEntry).queryByRole("button")).toBeNull();
+    expect(action).toHaveBeenCalledOnce();
+    expect(Array.from(action.mock.calls[0][1].entries())).toEqual([["id", second.id.toString()]]);
+    expect(await db.select().from(books).orderBy(asc(books.id))).toEqual([first, { ...second, isRead: true }]);
+
+    unmount();
+    render(await BookList());
+    const [otherAfterReload, selectedAfterReload] = screen.getAllByRole("listitem");
+    expect(within(otherAfterReload).getByText(`Entry ${first.id}`)).toBeTruthy();
+    expect(within(otherAfterReload).getByText("Unread", { exact: true })).toBeTruthy();
+    expect(within(otherAfterReload).getByRole("button", { name: `Mark as read (entry ${first.id})` })).toBeTruthy();
+    expect(within(selectedAfterReload).getByText(`Entry ${second.id}`)).toBeTruthy();
+    expect(within(selectedAfterReload).getByText("Read", { exact: true })).toBeTruthy();
+    expect(within(selectedAfterReload).queryByRole("button")).toBeNull();
+  });
+
+  it("can mark the same copy again without toggling either copy", async () => {
+    const { first, second } = await insertCopies();
+    const formData = new FormData();
+    formData.set("id", second.id.toString());
+
+    expect(await markReadAction.markRead("idle", formData)).toBe("read");
+    expect(await markReadAction.markRead("idle", formData)).toBe("read");
+    expect(await db.select().from(books).orderBy(asc(books.id))).toEqual([first, { ...second, isRead: true }]);
+  });
+
+  it.each(["", "0", "-1", "1.5", "1e3", "9223372036854775808", "Tehanu"])(
+    "rejects the invalid ID %j before attempting to update",
+    async (id) => {
+      const { first, second } = await insertCopies();
+      const update = vi.spyOn(db, "update");
+      const formData = new FormData();
+      formData.set("id", id);
+
+      expect(await markReadAction.markRead("idle", formData)).toBe("not-found");
+      expect(update).not.toHaveBeenCalled();
+      expect(await db.select().from(books).orderBy(asc(books.id))).toEqual([first, second]);
+    },
+  );
+
+  it.each(["-1", "9223372036854775807"])("shows refresh guidance for unavailable ID %s", async (id) => {
+    const { first, second } = await insertCopies();
+    const user = userEvent.setup();
+    render(await BookList());
+    const submit = screen.getByRole<HTMLButtonElement>("button", { name: `Mark as read (entry ${second.id})` });
+    (submit.form?.elements.namedItem("id") as HTMLInputElement).value = id;
+
+    await user.click(submit);
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "That book couldn't be found. Refresh the list before choosing a copy.",
+    );
+    expect(await db.select().from(books).orderBy(asc(books.id))).toEqual([first, second]);
+    expect(screen.queryByText("Read", { exact: true })).toBeNull();
+  });
+
+  it("shows an unconfirmed result after a failed update attempt and keeps the entry unread", async () => {
+    const { first, second } = await insertCopies();
+    const update = vi.spyOn(db, "update").mockImplementationOnce(() => {
+      throw new Error("Connection lost during update");
+    });
+    const user = userEvent.setup();
+    render(await BookList());
+    const submit = screen.getByRole("button", { name: `Mark as read (entry ${second.id})` });
+
+    await user.click(submit);
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Couldn't confirm the change. Refresh to check before trying again.",
+    );
+    expect(screen.queryByText("Read", { exact: true })).toBeNull();
+    expect(screen.getAllByText("Unread", { exact: true })).toHaveLength(2);
+    expect(update).toHaveBeenCalledExactlyOnceWith(books);
+    expect(await db.select().from(books).orderBy(asc(books.id))).toEqual([first, second]);
   });
 });

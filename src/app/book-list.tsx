@@ -2,6 +2,7 @@ import { asc } from "drizzle-orm";
 import { connection } from "next/server";
 import { getDb } from "@/db";
 import { books } from "@/db/schema";
+import { BookEntry } from "./book-entry";
 
 export async function BookList() {
   await connection();
@@ -43,10 +44,7 @@ export async function BookList() {
   return (
     <ul role="list" className="divide-y rounded-md border">
       {entries.map(({ id, title, isRead }) => (
-        <li key={id} className="flex items-start justify-between gap-3 px-3 py-2">
-          <span className="[overflow-wrap:anywhere]">{title}</span>
-          <span className="shrink-0 text-sm text-muted-foreground">{isRead ? "Read" : "Unread"}</span>
-        </li>
+        <BookEntry key={id} id={id.toString()} title={title} isRead={isRead} />
       ))}
     </ul>
   );
