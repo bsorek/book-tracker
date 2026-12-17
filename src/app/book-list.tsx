@@ -2,16 +2,19 @@ import { asc } from "drizzle-orm";
 import { connection } from "next/server";
 import { getDb } from "@/db";
 import { books } from "@/db/schema";
+import { startRequestLog } from "./request-log";
 import { BookEntry } from "./book-entry";
 
 export async function BookList() {
   await connection();
 
+  const log = await startRequestLog("loadList");
   let entries;
   try {
     const db = await getDb();
     entries = await db.select().from(books).orderBy(asc(books.id));
   } catch {
+    log("db_error");
     return (
       <div className="space-y-3">
         <p role="alert">{"Couldn't load your books. Their current statuses aren't available."}</p>
@@ -27,6 +30,7 @@ export async function BookList() {
     );
   }
 
+  log("ok");
   if (entries.length === 0) {
     return (
       <div className="space-y-2">
