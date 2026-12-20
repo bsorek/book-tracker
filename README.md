@@ -63,7 +63,9 @@ Steps that need accounts, network access or decisions. Do them once, in order.
    reviewer stays Claude Sonnet unless you decide otherwise; with a Claude implementer, use a
    different model from the reviewer's, or eh refuses the review.
 5. After each run, record usage and owner time with `eh report`, plus every intervention and
-   escalation, as #81 describes.
+   escalation, as #81 describes. Codex reports tokens but no cost, so price its runs by hand at
+   list API rates. Runs before usage capture was turned on are priced from the agents' session
+   logs with `python3 scripts/h1_usage.py --crew-run ../craftiq/runs/RUN > docs/h1-usage.md`.
 
 ## Known gaps
 
