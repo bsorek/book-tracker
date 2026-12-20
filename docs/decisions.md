@@ -57,6 +57,19 @@ Recorded for the H1 report's "eh gaps" section.
    controller's `./dev/verify.sh` after the implementer reported it verified. The repository now
    ignores `.venv/**` in `eslint.config.mjs`. Any repository tool that scans the worktree without
    honoring `.gitignore` can hit the same files.
+8. eh records agent usage only when the agent's argv asks for machine-readable output: `--json`
+   for Codex and `--output-format json` for the Claude reviewer (the Claude implementer launch
+   adds it itself). This repository's argv had neither, nothing warned, and `eh report` showed
+   no usage for the whole Codex pass (#5 to #9). `dev/eh.toml` now passes both flags. The Codex
+   pass was recovered from the agents' session logs with `scripts/h1_usage.py` into
+   `docs/h1-usage.md`: about 2.71 USD at list API rates for the build, 3.27 USD with Define.
+   `eh report` also never converts tokens to USD; it only sums the cost an agent reports, and
+   Codex reports none, so Codex runs stay without a cost even with `--json`.
+9. The implementer model was not held constant during the Codex pass. The session logs show
+   gpt-6.2-sol for most runs, gpt-6.2-astra for the #6 fix run on 2026-12-16 and gpt-6.3-astra
+   for #9. The primary checkout's `dev/eh.toml` holds an uncommitted change to gpt-6.3-astra,
+   which matches #9. The H1 report must name the model per run, and later runs should commit
+   model changes before they start.
 
 ## Define-to-Build handoff findings
 
