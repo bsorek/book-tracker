@@ -70,6 +70,16 @@ Recorded for the H1 report's "eh gaps" section.
    for #9. The primary checkout's `dev/eh.toml` holds an uncommitted change to gpt-6.3-astra,
    which matches #9. The H1 report must name the model per run, and later runs should commit
    model changes before they start.
+10. Preview databases ran out on 2026-12-20. Neon's Vercel integration makes a database branch
+    for every git branch that gets a preview, and nothing removed them: GitHub kept merged
+    branches (automatic deletion was off) and the integration deletes a Neon branch only when
+    its git branch goes. After about ten PRs Neon refused new branches ("Branch limit reached").
+    The preview for #18 then ran without a working database, and the app showed only "Couldn't
+    load your books" and could not add one; the logs say `db_error` and nothing more, by BT-06's
+    design. The owner deleted Neon branches, and the repository now deletes head branches on
+    merge, with the merged branches removed. Every test runs on PGlite, so nothing before a
+    preview exercises the Neon path. Stage 3 provisioning must clean up preview databases, and
+    a preview that has no database should say so rather than look like an app defect.
 
 ## Define-to-Build handoff findings
 
