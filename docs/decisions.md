@@ -77,7 +77,8 @@ Recorded for the H1 report's "eh gaps" section.
     The preview for #18 then ran without a working database, and the app showed only "Couldn't
     load your books" and could not add one; the logs say `db_error` and nothing more, by BT-06's
     design. The owner deleted Neon branches, and the repository now deletes head branches on
-    merge, with the merged branches removed. Every test runs on PGlite, so nothing before a
+    merge, with the merged branches removed. After the cleanup the owner added books on #18's
+    preview and on production (2026-12-20). Every test runs on PGlite, so nothing before a
     preview exercises the Neon path. Stage 3 provisioning must clean up preview databases, and
     a preview that has no database should say so rather than look like an app defect.
 
