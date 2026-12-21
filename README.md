@@ -66,6 +66,8 @@ Steps that need accounts, network access or decisions. Do them once, in order.
    escalation, as #81 describes. Codex reports tokens but no cost, so price its runs by hand at
    list API rates. Runs before usage capture was turned on are priced from the agents' session
    logs with `python3 scripts/h1_usage.py --crew-run ../craftiq/runs/RUN > docs/h1-usage.md`.
+   Log owner time per sitting in `docs/h1-time-log.md` as you go; the Codex pass was
+   reconstructed afterwards in `docs/h1-owner-time.md`.
 
 ## Known gaps
 
