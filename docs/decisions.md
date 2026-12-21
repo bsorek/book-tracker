@@ -98,6 +98,16 @@ Recorded for the H1 report's "eh gaps" section.
     access question is answered. BT-04's owner checks (desktop pointer and keyboard, on-screen
     keyboard, phone by touch, cross-device record) were done by the owner at the time and
     passed. bsorek/craftiq#159 separates product decisions from operator actions in issues.
+12. Define sized operations for a production service, not for a sample app. Crew made backups,
+    a test restore, a failure alert and a log check part of a must-have story (BT-06) for a
+    one-reader, two-device reading list. H1 tests whether crew and eh take a brief to a working
+    product, so on 2026-12-21 the owner put BT-06's remaining owner steps out of scope for H1:
+    the `db_error` alert and its test, and the production log check. The two-device check and a
+    test restore were done (the restore by an interactive session with the Neon CLI, evidence on
+    #9; the Free plan keeps 6 hours of restore history). The access policy stays open until the
+    app holds a real reading list; production is open to anyone with the URL until then. H1's
+    "stories passing" measure scores BT-06 on the deployed app's behaviour, not on these
+    steps. Define should scale non-functional requirements to what the product is for.
 
 ## Define-to-Build handoff findings
 
