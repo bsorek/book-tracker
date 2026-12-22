@@ -81,6 +81,33 @@ Recorded for the H1 report's "eh gaps" section.
     preview and on production (2026-12-20). Every test runs on PGlite, so nothing before a
     preview exercises the Neon path. Stage 3 provisioning must clean up preview databases, and
     a preview that has no database should say so rather than look like an app defect.
+11. Operations work reached the product owner as owner steps. Crew's BT-06 tells "you" (the
+    reader) to enable backups, verify a restore and test a failure alert, and the filing rule
+    puts every step that needs network access, credentials, live services or an owner decision
+    under `### Owner steps`. The rule sorts steps by what the sandbox cannot do, not by who
+    should decide, so #9's owner steps mix one product question (who may open the list) with
+    database backups, restores, log alerts and log checks. The owner, acting as product owner,
+    could not tell what the access policy meant or how to do the rest (2026-12-21). Only two
+    of the five steps need the product owner: the access question, asked in plain words
+    ("Should anyone with the link see and change your list, or only you after signing in?"),
+    and a look at production on both devices. The rest is operator work that an agent with
+    Neon and Vercel credentials, or later the platform, should do and record. Until then the
+    product owner carries it, and it counts as harness friction, not product-owner time. On
+    2026-12-21 production (`book-tracker-ten-liard.vercel.app`) answered `/` and
+    `/api/health` with 200 and no sign-in, so it is open to anyone with the URL until the
+    access question is answered. BT-04's owner checks (desktop pointer and keyboard, on-screen
+    keyboard, phone by touch, cross-device record) were done by the owner at the time and
+    passed. bsorek/craftiq#159 separates product decisions from operator actions in issues.
+12. Define sized operations for a production service, not for a sample app. Crew made backups,
+    a test restore, a failure alert and a log check part of a must-have story (BT-06) for a
+    one-reader, two-device reading list. H1 tests whether crew and eh take a brief to a working
+    product, so on 2026-12-21 the owner put BT-06's remaining owner steps out of scope for H1:
+    the `db_error` alert and its test, and the production log check. The two-device check and a
+    test restore were done (the restore by an interactive session with the Neon CLI, evidence on
+    #9; the Free plan keeps 6 hours of restore history). The access policy stays open until the
+    app holds a real reading list; production is open to anyone with the URL until then. H1's
+    "stories passing" measure scores BT-06 on the deployed app's behaviour, not on these
+    steps. Define should scale non-functional requirements to what the product is for.
 
 ## Define-to-Build handoff findings
 
